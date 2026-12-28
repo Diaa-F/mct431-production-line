@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+start
+:Load target and cycle time;
+:Restore confirmed count or start at zero;
+while (Target still open?) is (yes)
+  if (Running and queue has space?) then (yes)
+    :Wait for cycle deadline;
+    :Allocate next part ID once;
+    :Send part with session and CRC;
+    while (Matching ACK absent?) is (yes)
+      if (Three retries used?) then (yes)
+        :Enter FAULT and report heartbeat;
+        stop
+      endif
+      :Wait up to 500 ms and resend same ID;
+    endwhile (no)
+    :Advance confirmed count and read full flag;
+  else (no)
+    :Wait for Resume or queue credit;
+  endif
+endwhile (no)
+:Report IDLE;
+stop
+@enduml

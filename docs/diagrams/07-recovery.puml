@@ -1,0 +1,40 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+participant "ESP32 A" as A
+participant Gateway as G
+participant "ESP32 B" as B
+G -> B : Job 884943038 / part 3
+B --> G : Receipt and acceptance
+B -> B : Commit PASS to NVS
+B -x G : Test withholds result from dispatcher
+G -> G : Hold queue and save state
+G -> A : Pause if reachable
+B -> G : Reconnect and send heartbeat
+A -> G : Fresh heartbeat
+G -> B : Restore original rule and session
+B --> G : Rule ACK
+G -> A : Restore six confirmed parts and full flag
+A --> G : Config ACK
+G -> B : Same job and part IDs
+B --> G : Receipt and duplicate status
+B --> G : Replay PASS
+G -> B : Result ACK
+G -> G : Count once and release next job
+@enduml

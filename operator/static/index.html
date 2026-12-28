@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Production · MCT431</title><link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/flow.css"><script defer src="/static/flow.js"></script><link rel="stylesheet" href="/static/results.css"><script defer src="/static/results.js"></script><script defer src="/static/app.js"></script></head>
+<body><aside><strong><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path fill="none" stroke="#78acff" stroke-width="4" d="M3 23V6l11 11L25 6v17"/></svg>MCT431</strong>
+<nav><a href="#line">Production</a><a href="#inspection">Inspection</a><a href="#history">Results</a><a href="#events">Event log</a></nav><small>Industrial Networks<br>Operator station</small></aside>
+<main><header><h1 id="heading">Production</h1><select aria-label="Operating mode" id="mode" disabled><option value="production">Production</option><option value="benchmark">Benchmark</option></select><b id="state" role="status">Offline</b><span id="source">Connecting…</span><form method="post" action="/logout"><button id="logout">Sign out</button></form></header>
+<div id="notice" role="alert">Waiting for gateway telemetry</div>
+<section id="line"><div class="path"><div>ESP32 A <small id="a">Unknown</small></div><span>USB serial</span><div>Gateway <small id="gateway">Offline</small></div><span id="channel">Wi-Fi TCP</span><div>ESP32 B <small id="b">Unknown</small></div></div>
+<div id="factory">
+<div class="flowTitle"><strong>Assembly line</strong><span id="pressure"></span><button id="motion" aria-pressed="true">Motion on</button></div>
+<div class="stations"><span>01 &nbsp; Produce</span><span>FIFO buffer &nbsp; →</span><span>02 &nbsp; Inspect</span></div>
+<div id="stage">
+<svg class="machine" viewBox="0 0 100 90" aria-hidden="true"><path fill="#678589" d="M6 78V10h88v68H79V31H21v47Z"/><path fill="#9fc5c1" d="M3 8h94v21H3z"/><path fill="#30494f" d="M30 29h40v17H30z"/><path fill="#e5b66b" d="M35 45h30v7H35z"/><path stroke="#395760" stroke-width="5" d="M12 18h31"/><circle id="lamp" cx="85" cy="18" r="4"/></svg>
+<div id="slots"></div>
+<svg class="machine" viewBox="0 0 100 90" aria-hidden="true"><path fill="#729498" d="M6 78V10h88v68H79V31H21v47Z"/><path fill="#c0d6d3" d="M3 8h94v21H3z"/><path fill="#41686d" d="M31 29h38l-7 10H38z"/><path id="beam" fill="#60ffd6" d="M40 39h20L76 77H24Z"/><path stroke="#395760" stroke-width="5" d="M12 18h31"/><circle id="eye" cx="85" cy="18" r="4"/></svg>
+<div id="belt"></div><div id="parts"></div></div>
+<div class="receipts"><span>Latest decisions</span><div id="decisions"></div></div>
+<div id="detail">Select a part to follow it through inspection.</div></div>
+<div class="telemetry"><span id="route">Route unavailable</span><span id="power">Inspection offline</span><span id="firmware">No slot reported</span><span id="fresh">Waiting for heartbeat</span></div></section>
+<p id="versionWarning" role="alert" hidden></p>
+<section id="bench" hidden>
+<h2>Hardware benchmark <small id="phase">Ready</small></h2>
+<form id="experiment"><fieldset id="options">
+<label>Transport<select name="protocol"><option value="serial">USB serial · A</option><option value="tcp">TCP · B</option><option value="udp">UDP · B</option><option value="mqtt0">MQTT QoS 0 · B</option><option value="mqtt1">MQTT QoS 1 · B</option><option value="modbus">Modbus TCP · B</option></select></label>
+<label>Payload (bytes)<select name="size"><option>16</option><option>64</option><option>128</option></select></label>
+<label>Messages/s<select name="rate"><option>10</option><option>50</option></select></label>
+<label>Repetition<select name="repetition"><option>1</option><option>2</option><option>3</option></select></label></fieldset>
+<div class="actions"><button id="begin">Run 500 records</button><button type="button" id="cancel">Cancel run</button><small>500 ms deadline · Normal traffic</small></div></form>
+<progress id="done" max="500" value="0"></progress>
+<div class="counts" id="stats"></div>
+<div id="exchange"></div>
+<div class="actions" id="holdControls" hidden><button id="holdChart" aria-pressed="false">Pause chart</button><small id="holdNote">Only the chart pauses. The benchmark keeps running.</small></div>
+<div id="latency"></div>
+<div id="links" hidden><a href="/api/benchmark/export/summary">Summary CSV</a> · <a href="/api/benchmark/export/records">Records CSV</a> · <a href="/api/benchmark/export/events">Event CSV</a></div>
+</section>
+<div class="grid"><section><h2>Batch settings</h2>
+<form id="settings"><fieldset id="fields">
+<label>Target parts<input name="target_count" type="number" required min="1" max="10000" value="20"></label>
+<label>Production (ms)<input name="cycle_time_ms" type="number" required min="50" max="60000" value="600"></label>
+<label>Inspection (ms)<input name="inspection_time_ms" type="number" required min="50" max="60000" value="400"></label>
+<label>Divisor N<input name="rule_N" type="number" required min="1" max="65535" value="3"></label>
+<label>Offset K<input name="rule_K" type="number" required min="0" max="65535" value="1"></label>
+</fieldset><small>ESP32 B rejects a part when (part ID + K) mod N = 0.</small>
+<div id="forecast" aria-live="polite"></div>
+<div class="actions"><button id="start" disabled>Start batch</button><button type="button" id="toggle" disabled>Pause</button><button type="button" id="stop" disabled>Stop</button></div></form>
+<p id="error" role="alert"></p></section>
+<section id="inspection"><h2>Batch progress <small id="batch">No batch</small></h2>
+<div class="completion"><strong id="percent">0%</strong><div><span id="summary">No parts inspected</span><div class="track"><i id="good"></i><i id="bad"></i></div></div></div>
+<div class="counts"><div>Produced<strong id="produced">—</strong></div><div>Inspected<strong id="inspected">—</strong></div><div>Accepted<strong id="passed">—</strong></div><div>Rejected<strong id="failed">—</strong></div></div>
+<label>Inspection queue <output id="depth">—</output><progress id="queue" value="0" max="10"></progress></label>
+<h2 id="job">Waiting for a job</h2><ol><li>Delivery</li><li>Acceptance</li><li>Completion</li></ol>
+</section></div>
+<section id="history"><h2>Benchmark results <small id="savedCount"></small></h2>
+<div id="views" role="group" aria-label="Results view">
+<button aria-controls="latest" aria-pressed="true">Live Results</button>
+<button aria-controls="archive" aria-pressed="false">Run History</button>
+<button aria-controls="comparison" aria-pressed="false">Protocol Comparison</button>
+</div>
+<p id="historyError" role="status"></p>
+<div id="latest">Loading completed runs…</div>
+<div id="archive" hidden>
+<div class="actions"><select id="transportFilter" aria-label="Protocol filter"><option value="">All protocols</option></select>
+<select id="originFilter" aria-label="Run group"><option value="">All runs</option><option value="new">Outside campaign</option><option value="original">Original campaign</option></select>
+<input type="search" id="runSearch" placeholder="Run ID or fault" aria-label="Search run ID or fault"><button id="reloadRuns">Refresh</button></div>
+<p class="hint">Newest first. Select a row to see its measurements, inspect replies or download CSV files. Choose Outside campaign to find your own tests.</p>
+<div id="runList"></div>
+<div class="actions"><button id="olderBack">Previous</button><span id="pageInfo"></span><button id="olderNext">Next</button></div>
+<div id="selectedRun"></div></div>
+<div id="comparison" hidden><div id="compareRun"></div>
+<h3>Original campaign · 540 runs</h3>
+<div class="actions"><select id="case" aria-label="Test condition"><option value="">All normal runs</option></select>
+<select id="metric" aria-label="Metric"><option value="p95_ms">P95 latency · ms</option><option value="on_time">On time · %</option><option value="mean_goodput_Bps">Goodput · B/s</option><option value="median_recovery_s">Recovery · s</option></select>
+<a href="/static/protocols.csv" download>Totals CSV ↓</a><a href="/static/conditions.csv" download>Conditions CSV ↓</a></div>
+<div id="bars"></div><small id="basis"></small></div></section>
+<section id="events"><h2>Event log <a id="export" href="/api/export-csv" hidden>Export batch CSV ↓</a></h2><div class="tools"><input type="search" id="filter" placeholder="Filter by job, part or event" aria-label="Filter events"><button id="freeze" type="button">Freeze log</button></div><pre tabindex="0" id="log">No events yet</pre></section>
+<dialog id="confirm"><h2>Stop this batch?</h2><p>Pending jobs will be cleared. Completed records remain in the event history.</p><form method="dialog"><button>Cancel</button> <button value="yes">Stop batch</button></form></dialog>
+</main></body></html>
+

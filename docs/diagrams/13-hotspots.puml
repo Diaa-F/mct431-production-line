@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 165
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #14536D
+skinparam BackgroundColor white
+skinparam nodeBackgroundColor #F0F7FA
+skinparam componentStyle rectangle
+skinparam componentBackgroundColor #DDEFFA
+skinparam componentBorderColor #175277
+skinparam nodeBorderColor #175277
+top to bottom direction
+node "iPhone hotspot   /   172.20.10.0/28" {
+  [ESP32 B\n172.20.10.3] as b
+}
+node "Lenovo laptop" {
+  [Wi-Fi listener\n172.20.10.4] as r
+  node "Windows hotspot   /   192.168.137.1" {
+    [Inspection gateway\nTCP 5000] as g
+    [MQTTS broker\nTCP 8883] as m
+  }
+  [Browser on this laptop\nHTTPS + WSS] as o
+}
+[ESP32 A] as a
+b <--> r : TLS records over iPhone Wi-Fi
+r <--> g : Mutual TLS pass-through
+r <--> m : MQTTS pass-through
+g <--> m : Local client
+a <--> g : USB serial
+o <--> g : Operator API
+@enduml

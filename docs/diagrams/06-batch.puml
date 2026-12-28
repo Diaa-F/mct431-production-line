@@ -1,0 +1,44 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+actor Operator as O
+participant Gateway as G
+participant "ESP32 A" as A
+participant "ESP32 B" as B
+O -> G : Start with command ID and parameters
+G -> G : Check links, bounds and ID
+G -> B : Rule, Tinsp and session
+B --> G : Rule ACK
+G -> A : Target, Tprod and serial token
+A --> G : Config ACK
+G -> A : Start
+A --> G : Start ACK
+G --> O : RUNNING
+loop Until all parts complete
+A -> G : Part ID
+G --> A : ACK and queue flag
+G -> B : Job ID, part ID and session
+B --> G : Receipt
+B --> G : Acceptance
+B --> G : PASS or FAIL
+G -> B : Result ACK
+G --> O : Updated counts
+end
+G --> O : IDLE and CSV available
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+start
+:Verify IDLE and acquire exclusive mode;
+:Select test ID and transport;
+:Form header and deterministic payload;
+:Append CCITT CRC;
+if (Fault run at sequence 166?) then (yes)
+  :Apply scheduled fault;
+endif
+if (Transmission scheduled?) then (yes)
+  :Log send time and transmit;
+  :Validate response bytes and identity;
+  if (First valid response?) then (yes)
+    :Record RTT and classify at 500 ms;
+  else (no)
+    :Log invalid, unmatched or duplicate event;
+  endif
+else (no)
+  :Keep omitted slot in denominator;
+endif
+:Close run after deadlines and final drain;
+:Save events, records and summary;
+stop
+@enduml

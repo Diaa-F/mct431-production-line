@@ -1,0 +1,41 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+start
+:Read framed request and verify session;
+:Return receipt with job and part IDs;
+if (Cached job and matching part?) then (yes)
+  :Report duplicate and return saved verdict;
+  stop
+endif
+if (Same active job and part?) then (yes)
+  :Report duplicate and keep timer;
+  stop
+endif
+if (Busy, invalid or older ID?) then (yes)
+  :Reject without executing;
+  stop
+endif
+:Commit pending job in NVS;
+:Accept job and wait Tinsp;
+:Compute FAIL if (part ID + K) mod N = 0;
+:Commit result and update cache;
+:Send PASS or FAIL;
+stop
+@enduml

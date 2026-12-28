@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+participant Operator as O
+participant "Broker over TLS" as M
+participant Gateway as G
+participant "ESP32 B" as B
+O -> M : Non-retained command, QoS 1
+M -> M : Authenticate and check role
+alt Allowed
+M -> G : Deliver JSON
+G -> G : Validate fields, ID and state
+G --> M : Command result and status
+M --> O : Result
+else Denied
+M -> M : Record rejection
+end
+group Separate benchmark mode
+G -> M : Request with ATR
+M -> B : PUBLISH request
+B -> M : PUBLISH reply after validation
+M -> G : Application echo
+G -> G : Stop timer on valid echo
+end
+@enduml
+

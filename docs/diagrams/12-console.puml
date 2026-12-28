@@ -1,0 +1,43 @@
+@startuml
+skinparam dpi 165
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor #175277
+skinparam participantBackgroundColor #DDEFFA
+skinparam participantBorderColor #175277
+skinparam sequenceMessageAlign center
+hide footbox
+actor Operator as O
+participant "Web console\nHTTPS / WSS" as W
+participant "Gateway\ncontroller" as G
+participant "MQTTS broker\n8883" as M
+participant "ESP32 B" as B
+group Browser session
+O -> W : Sign in over HTTPS
+W --> O : Secure session cookie
+O -> W : Open WSS with session and origin
+W -> G : Validated Start
+G -> B : Job over mutual TLS
+B --> G : Receipt, status and verdict
+G --> W : Snapshot of real IDs
+W --> O : Update the queue
+O -> W : Sign out
+W --> O : Revoke session and close WSS
+end
+group Alternative operator path
+O -> M : Operator credentials over TLS
+O -> M : Publish command at QoS 1
+M -> G : Forward allowed topic
+G -> M : Application outcome
+M --> O : Matching command ID
+end
+group Benchmark mode only
+B -> M : Verify server, sign in and subscribe
+B -> M : Selected test ID
+G -> M : Publish test record
+M -> B : Request
+B -> M : Validated echo
+M --> G : Stop clock on matching record
+end
+@enduml

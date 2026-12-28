@@ -1,0 +1,32 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+!pragma layout smetana
+[*] --> IDLE
+IDLE --> RUNNING : Start confirmed
+RUNNING --> PAUSED : Pause
+PAUSED --> RUNNING : Resume
+RUNNING --> IDLE : Complete or Stop
+PAUSED --> IDLE : Complete or Stop
+RUNNING --> FAULT : Link loss or invalid job
+PAUSED --> FAULT : Link loss
+FAULT --> RUNNING : Restored while running
+FAULT --> PAUSED : Restored while paused
+FAULT --> IDLE : Stop / reset
+@enduml

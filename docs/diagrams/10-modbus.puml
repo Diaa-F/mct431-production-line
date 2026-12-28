@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+participant Gateway as G
+participant "ESP32 B" as B
+G -> B : FC16 at register 0 with ATR
+B -> B : Clear stale block and check CRC
+alt Valid record
+B -> B : Install response at register 100
+B --> G : FC16 write confirmation
+G -> B : FC03 for same register count
+B --> G : Data with ATR
+G -> G : Check transaction, test ID and sequence
+else Damaged record
+B --> G : Exception 0x90 / 0x03
+G -> G : Skip read and record missing reply
+end
+@enduml

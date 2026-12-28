@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+start
+:Receive part ID and serial token;
+if (Current token?) then (yes)
+  if (Already queued or counted?) then (yes)
+    :Repeat ACK with present queue status;
+  else (no)
+    if (Expected ID and free slot?) then (yes)
+      :Append once and increment produced;
+      :Send ACK with full flag;
+      if (Running and B available?) then (yes)
+        :Take FIFO head and reserve job ID;
+        :Release throttle if a slot opened;
+        :Send inspection request;
+      endif
+    else (no)
+      :Latch fault and preserve queue;
+    endif
+  endif
+else (no)
+  :Discard stale message;
+endif
+stop
+@enduml

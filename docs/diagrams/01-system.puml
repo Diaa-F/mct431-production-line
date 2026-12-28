@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 170
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #175277
+skinparam defaultFontColor #143951
+skinparam BackgroundColor white
+skinparam monochrome false
+skinparam roundcorner 8
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+skinparam ActivityBackgroundColor #E0F2FA
+skinparam ActivityBorderColor #175277
+skinparam ActivityDiamondBackgroundColor #FFF1CB
+skinparam ActivityDiamondBorderColor #976B22
+skinparam StateBackgroundColor #E0F2FA
+skinparam StateBorderColor #175277
+!pragma layout smetana
+node "Operator PC" {
+  [Browser] as web
+  [MQTT client] as cli
+}
+node "Gateway PC / mobile hotspot" {
+  [HTTPS + WSS] as api
+  [MQTT broker] as broker
+  [Batch controller and FIFO] as g
+  [ATR runner] as run
+}
+node "ESP32 A" as a
+node "ESP32 B" as b
+web <--> api : TCP 8000
+cli <--> broker : TLS 8883
+api --> g
+broker <--> g
+g --> run : idle only
+g <--> a : USB / UART
+g <--> b : mutual TLS / TCP 5000
+run ..> a : SLIP
+run ..> b : TCP / UDP / Modbus
+run ..> broker : ATR
+broker <--> b : MQTT
+@enduml
+
+

@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 145
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #175277
+skinparam ParticipantBackgroundColor #DDEFFA
+skinparam ParticipantBorderColor #175277
+hide footbox
+participant "Gateway" as G
+participant "ESP32 B" as B
+B -> G : TCP 5000, then mutual TLS
+B --> G : 64 slot, 70 heartbeat
+G -> B : 10 request, part 3 / job 455304274
+B --> G : 14 received, 11 accepted
+G -> B : 65 simulate fault for 4 s
+B --> G : 66 fault active
+G -> G : Pause A, retain FIFO and active ID
+B --> G : 66 clear, 70 fresh heartbeat
+G -> B : Reapply rule and same job
+B --> G : 14 receipt, 11 duplicate
+B --> G : 12 PASS
+G -> B : 13 result ACK
+@enduml

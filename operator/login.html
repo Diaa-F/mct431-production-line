@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operator sign in · MCT431</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#102d34 radial-gradient(#53747a55 1px,transparent 1px) 0 0/19px 19px;font:16px/1.5 "Segoe UI",sans-serif;color:#132e37}
+main{width:min(410px,92%);background:white;padding:36px;border-radius:18px;box-shadow:0 20px 50px #051c2666}
+strong{letter-spacing:1.8px;font-size:13px;color:#086657}h1{margin:10px 0 4px;font-size:28px}p{color:#4c6168;margin:0 0 22px;font-size:14px}
+input,button{display:block;width:100%;padding:12px;border:1px solid #aec4c8;border-radius:6px;font:inherit;margin:5px 0 15px}
+button{color:white;background:#086657;font-weight:600;border:0;margin-top:26px;cursor:pointer}label{font-weight:600;font-size:14px}#error{color:#982e1c;margin:0}
+</style></head><body><main><strong>MCT431 &nbsp; / &nbsp; PRODUCTION</strong><h1>Operator sign in</h1>
+<p>Sign in to control the line and review results.</p>
+<form><label>Username<input name="username" autocomplete="username" required value="operator"></label>
+<label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+<button>Sign in</button><p role="alert" id="error"></p></form></main><script>
+document.querySelector("form").onsubmit=async e=>{
+ e.preventDefault();
+ try{
+ const r=await fetch("/session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});
+ if(r.ok)location.replace("/");else document.getElementById("error").textContent=(await r.json()).detail;
+ }catch{document.getElementById("error").textContent="Unable to reach the gateway."}
+};
+</script></body></html>
